@@ -1,0 +1,71 @@
+<Window x:Class="TurzxDisplayView.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TurzxDisplayView"
+        Height="760"
+        Width="620"
+        MinHeight="360"
+        MinWidth="320"
+        WindowStartupLocation="CenterScreen"
+        Closing="Window_Closing">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0"
+                       Text="Display:"
+                       VerticalAlignment="Center"
+                       Margin="0,0,8,0" />
+            <ComboBox Grid.Column="1"
+                      x:Name="DisplaySelector"
+                      MinWidth="160"
+                      SelectionChanged="DisplaySelector_SelectionChanged" />
+            <Button Grid.Column="2"
+                    x:Name="SaveJpegButton"
+                    Content="Save JPEG"
+                    IsEnabled="False"
+                    Margin="8,0,4,0"
+                    Padding="8,4"
+                    Click="SaveJpeg_Click" />
+            <Button Grid.Column="3"
+                    x:Name="SavePngButton"
+                    Content="Save PNG"
+                    IsEnabled="False"
+                    Padding="8,4"
+                    Click="SavePng_Click" />
+        </Grid>
+
+        <Border Grid.Row="1"
+                Background="#202020"
+                BorderBrush="#505050"
+                BorderThickness="1"
+                Padding="8">
+            <Grid>
+                <Image x:Name="PreviewImage" Stretch="Uniform" />
+                <TextBlock x:Name="PreviewPlaceholder"
+                           Text="Waiting for a frame...&#xA;Start TURZX through TurzxPatcher, then keep this window open."
+                           Foreground="#B0B0B0"
+                           TextAlignment="Center"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <StatusBar Grid.Row="2" Margin="0,8,0,0">
+            <TextBlock x:Name="StatusText" Text="Starting viewer..." />
+            <Separator Margin="8,0" />
+            <TextBlock x:Name="FrameInfoText" />
+        </StatusBar>
+    </Grid>
+</Window>

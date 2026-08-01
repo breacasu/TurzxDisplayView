@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>DisplayView.Core</AssemblyName>
+    <RootNamespace>TurzxDisplayView.Core</RootNamespace>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+</Project>

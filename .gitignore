@@ -1,0 +1,6 @@
+bin/
+obj/
+*.user
+reference/
+installer/build/
+installer/output/

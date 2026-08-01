@@ -1,0 +1,98 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Extract version from tag
+        id: version
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF -match 'refs/tags/v(.+)') {
+            $version = $matches[1]
+          } else {
+            $version = '0.0.0-dev'
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Build
+        shell: pwsh
+        run: dotnet build TurzxDisplayView.sln -c Release -p:Version=${{ steps.version.outputs.version }}
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress --yes
+
+      - name: Test
+        shell: pwsh
+        run: |
+          & .\tests\DisplayViewProtocolTest\bin\Release\net48\DisplayViewProtocolTest.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & .\tests\DisplayViewCaptureTest\bin\Release\net48\DisplayViewCaptureTest.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build installer
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File installer\build.ps1 -Version "${{ steps.version.outputs.version }}"
+
+      - name: Verify installer output
+        shell: pwsh
+        run: |
+          $installer = "installer/output/TurzxDisplayViewSetup-${{ steps.version.outputs.version }}.exe"
+          if (-not (Test-Path $installer)) {
+            Write-Error "Installer not found: $installer"
+            exit 1
+          }
+
+      - name: Stage release
+        shell: pwsh
+        run: |
+          $out = "release/TurzxDisplayView"
+          $patches = "$out/patches"
+          New-Item -ItemType Directory -Force -Path $patches | Out-Null
+          Copy-Item "src/DisplayViewPatch/bin/Release/net48/DisplayViewPatch.dll" $patches
+          Copy-Item "src/DisplayView.Core/bin/Release/net48/DisplayView.Core.dll" $patches
+          Copy-Item "src/TurzxDisplayView/bin/x64/Release/net48/TurzxDisplayView.exe" $out
+          Copy-Item README.md, TECHNICAL.md, LICENSE $out
+          New-Item -ItemType Directory -Force -Path "$out/assets/screenshots" | Out-Null
+          Copy-Item "assets/screenshots/turzx-display-view.png" "$out/assets/screenshots"
+
+      - name: Create zip
+        shell: pwsh
+        run: Compress-Archive -Path "release/TurzxDisplayView/*" -DestinationPath "release/TurzxDisplayView-${{ steps.version.outputs.version }}.zip" -Force
+
+      - name: Extract release notes
+        shell: pwsh
+        run: |
+          $version = "${{ steps.version.outputs.version }}"
+          $readme = Get-Content README.md -Raw
+          $pattern = "(?ms)### v$version.*?(?=### v|^## |\Z)"
+          if ($readme -match $pattern) { $notes = $matches[0].Trim() } else { $notes = "v$version" }
+          Set-Content -Path release-notes.md -Value $notes -NoNewline
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/TurzxDisplayView-${{ steps.version.outputs.version }}.zip
+            installer/output/TurzxDisplayViewSetup-${{ steps.version.outputs.version }}.exe
+          name: TurzxDisplayView v${{ steps.version.outputs.version }}
+          body_path: release-notes.md
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
