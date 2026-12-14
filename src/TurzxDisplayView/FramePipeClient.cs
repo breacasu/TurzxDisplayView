@@ -14,6 +14,7 @@ internal sealed class FramePipeClient : IDisposable
 
     public event Action<FrameMessage>? FrameReceived;
     public event Action<string>? StatusChanged;
+    public event Action<bool>? ConnectionChanged;
 
     public void Start()
     {
@@ -47,6 +48,7 @@ internal sealed class FramePipeClient : IDisposable
         while (!_stopping)
         {
             NamedPipeClientStream? pipe = null;
+            bool connected = false;
             try
             {
                 pipe = new NamedPipeClientStream(
@@ -57,7 +59,9 @@ internal sealed class FramePipeClient : IDisposable
                 _activePipe = pipe;
                 StatusChanged?.Invoke("Connecting to TurzxDisplayView plugin...");
                 pipe.Connect(2000);
+                connected = true;
                 StatusChanged?.Invoke("Connected to TurzxDisplayView plugin.");
+                ConnectionChanged?.Invoke(true);
 
                 while (!_stopping && pipe.IsConnected)
                 {
@@ -89,6 +93,8 @@ internal sealed class FramePipeClient : IDisposable
                 if (ReferenceEquals(_activePipe, pipe))
                     _activePipe = null;
                 pipe?.Dispose();
+                if (connected && !_stopping)
+                    ConnectionChanged?.Invoke(false);
             }
 
             if (!_stopping)

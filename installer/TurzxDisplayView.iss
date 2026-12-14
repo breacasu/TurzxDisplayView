@@ -10,12 +10,13 @@
 ; ============================================================================
 
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.1.0"
 #endif
 
 [Setup]
 AppName=TurzxDisplayView
 AppVersion={#AppVersion}
+VersionInfoVersion={#AppVersion}
 AppPublisher=breacasu
 AppPublisherURL=https://github.com/breacasu
 AppSupportURL=https://github.com/breacasu/TurzxDisplayView/issues
@@ -50,6 +51,7 @@ Source: "build\patches\DisplayView.Core.dll"; DestDir: "{code:GetTurzxDir}\patch
 ; Standalone viewer and documentation.
 Source: "build\TurzxDisplayView.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "build\TurzxDisplayView.exe.config"; DestDir: "{app}"; Flags: ignoreversion onlyifdoesntexist
+Source: "build\DisplayView.Core.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "build\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "build\TECHNICAL.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "build\LICENSE"; DestDir: "{app}"; Flags: ignoreversion

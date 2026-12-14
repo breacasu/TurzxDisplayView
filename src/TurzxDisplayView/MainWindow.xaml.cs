@@ -18,6 +18,7 @@ public partial class MainWindow : Window
     private readonly object _pendingLock = new();
     private readonly ObservableCollection<DisplayOption> _displayOptions = new();
     private int _uiUpdateScheduled;
+    private bool _isConnected;
 
     public MainWindow()
     {
@@ -25,12 +26,22 @@ public partial class MainWindow : Window
         DisplaySelector.ItemsSource = _displayOptions;
         _client.StatusChanged += OnStatusChanged;
         _client.FrameReceived += OnFrameReceived;
+        _client.ConnectionChanged += OnConnectionChanged;
         _client.Start();
     }
 
     private void OnStatusChanged(string status)
     {
         Dispatcher.BeginInvoke(new Action(() => StatusText.Text = status));
+    }
+
+    private void OnConnectionChanged(bool connected)
+    {
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            _isConnected = connected;
+            ShowSelectedFrame();
+        }));
     }
 
     private void OnFrameReceived(FrameMessage frame)
@@ -111,6 +122,7 @@ public partial class MainWindow : Window
         {
             PreviewImage.Source = null;
             PreviewPlaceholder.Visibility = Visibility.Visible;
+            DisconnectedOverlay.Visibility = Visibility.Collapsed;
             SaveJpegButton.IsEnabled = false;
             SavePngButton.IsEnabled = false;
             return;
@@ -121,7 +133,17 @@ public partial class MainWindow : Window
         SaveJpegButton.IsEnabled = true;
         SavePngButton.IsEnabled = true;
         FrameMessage frame = _frames[option.MonitorIndex];
-        FrameInfoText.Text = $"{frame.Width}x{frame.Height} | {frame.ImageData.Length / 1024.0:F1} KB | {new DateTime(frame.TimestampUtcTicks, DateTimeKind.Utc):HH:mm:ss.fff} UTC";
+        string timestamp = new DateTime(frame.TimestampUtcTicks, DateTimeKind.Utc).ToString("HH:mm:ss.fff");
+        if (_isConnected)
+        {
+            FrameInfoText.Text = $"{frame.Width}x{frame.Height} | {frame.ImageData.Length / 1024.0:F1} KB | {timestamp} UTC";
+            DisconnectedOverlay.Visibility = Visibility.Collapsed;
+        }
+        else
+        {
+            FrameInfoText.Text = $"Last frame {timestamp} UTC";
+            DisconnectedOverlay.Visibility = Visibility.Visible;
+        }
     }
 
     private void SaveJpeg_Click(object sender, RoutedEventArgs e)

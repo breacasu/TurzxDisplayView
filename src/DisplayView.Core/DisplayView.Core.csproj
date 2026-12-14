@@ -6,6 +6,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>DisplayView.Core</AssemblyName>
     <RootNamespace>TurzxDisplayView.Core</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
   </PropertyGroup>
 </Project>

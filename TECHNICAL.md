@@ -96,6 +96,7 @@ TURZX directory and writes:
 <TURZX>\patches\DisplayViewPatch.dll
 <TURZX>\patches\DisplayView.Core.dll
 {commonpf}\TurzxDisplayView\TurzxDisplayView.exe
+{commonpf}\TurzxDisplayView\DisplayView.Core.dll
 ```
 
 The uninstaller removes only the two DisplayView plugin files and the files in

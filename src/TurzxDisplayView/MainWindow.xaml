@@ -59,6 +59,21 @@
                            TextAlignment="Center"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center" />
+                <Border x:Name="DisconnectedOverlay"
+                        Background="#B8000000"
+                        Visibility="Collapsed">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock Text="Plugin disconnected"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
+                                   Foreground="White"
+                                   TextAlignment="Center" />
+                        <TextBlock Text="Waiting for the TurzxDisplayView plugin..."
+                                   Foreground="#D0D0D0"
+                                   Margin="0,6,0,0"
+                                   TextAlignment="Center" />
+                    </StackPanel>
+                </Border>
             </Grid>
         </Border>
 

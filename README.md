@@ -45,9 +45,9 @@ connection and reconnects after the viewer is closed.
 ## Installer
 
 The Inno Setup installer installs the two plugin DLLs into the selected
-`TURZX\patches` directory and installs `TurzxDisplayView.exe` under
-`Program Files\TurzxDisplayView`. It also creates a Start Menu entry and can
-create a desktop shortcut.
+`TURZX\patches` directory and installs the viewer with its
+`DisplayView.Core.dll` dependency under `Program Files\TurzxDisplayView`. It
+also creates a Start Menu entry and can create a desktop shortcut.
 
 TurzxPatcher is still required because it is the plugin host. The installer
 does not replace or modify `TurzxPatcher.exe`.
@@ -93,7 +93,12 @@ TurzxPatcher workflow.
 
 ## Version History
 
-### v1.0.0 (current)
+### v1.1.0 (current)
+- The viewer now dims the last frame and shows a disconnect overlay when the plugin goes offline.
+- Fixed the staged and installed viewer failing to start because `DisplayView.Core.dll` was missing next to the executable.
+- The application and setup icon is now embedded with transparent corners.
+
+### v1.0.0
 - Added a TURZX plugin that captures final rendered display frames.
 - Added a named-pipe protocol and a separate WPF live viewer.
 - Added JPEG and PNG screenshot export.
